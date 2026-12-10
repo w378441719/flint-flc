@@ -4,7 +4,7 @@ using System.Windows.Forms;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace AutoFLC
+namespace FLINT
 {
     static class Program
     {
@@ -88,13 +88,13 @@ namespace AutoFLC
             Application.SetCompatibleTextRenderingDefault(false);
             Application.ThreadException += (sender, e) =>
             {
-                MessageBox.Show(string.Format("Unhandled UI error: {0}", e.Exception.Message), "AutoFLC Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(string.Format("Unhandled UI error: {0}", e.Exception.Message), "FLINT Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             };
             AppDomain.CurrentDomain.UnhandledException += (sender, e) =>
             {
                 Exception ex = e.ExceptionObject as Exception;
                 string msg = ex != null ? ex.Message : "Unknown fatal error";
-                MessageBox.Show(string.Format("Unhandled error: {0}", msg), "AutoFLC Fatal Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(string.Format("Unhandled error: {0}", msg), "FLINT Fatal Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             };
             Application.Run(new MainForm());
         }

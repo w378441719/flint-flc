@@ -3,13 +3,13 @@ chcp 65001 >nul
 setlocal
 
 echo ============================================
-echo  AutoFLC ESAPI - Build Script
+echo  FLINT ESAPI - Build Script
 echo ============================================
 echo.
 
 set "PROJ=VelocityBridge.ESAPI.csproj"
 set "OUTDIR=bin\Debug"
-set "EXE=%OUTDIR%\AutoFLC.exe"
+set "EXE=%OUTDIR%\FLINT.exe"
 
 where dotnet >nul 2>nul
 if %ERRORLEVEL% NEQ 0 (

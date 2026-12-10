@@ -12,7 +12,7 @@ using Dicom.Network;
 // fully functional.
 #pragma warning disable CS0618
 
-namespace AutoFLC
+namespace FLINT
 {
     /// <summary>
     /// C-FIND / C-MOVE / C-STORE wrapper around the Varian DICOM DB Daemon.
@@ -498,13 +498,9 @@ namespace AutoFLC
         }
 
         /// <summary>
-        /// C-STORE a single DICOM file to the daemon.
-        /// </summary>
-        /// <summary>
         /// Bulk C-STORE of a CT series on a single association, ordered by
         /// InstanceNumber so ARIA/Eclipse assembles the slices into one
-        /// reconstructable series (same approach as the hospital's
-        /// DicomAutoImport tool). Returns the number of successful stores.
+        /// reconstructable series. Returns the number of successful stores.
         /// </summary>
         public async Task<int> SendSeriesInOrderAsync(List<string> files, CancellationToken ct = default(CancellationToken))
         {
@@ -553,6 +549,9 @@ namespace AutoFLC
             return sent;
         }
 
+        /// <summary>
+        /// C-STORE a single DICOM file to the daemon.
+        /// </summary>
         public async Task<bool> SendSingleFileAsync(string filePath, CancellationToken ct = default(CancellationToken))
         {
             try

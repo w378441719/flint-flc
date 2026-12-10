@@ -7,7 +7,7 @@ using Dicom;
 using Dicom.Log;
 using Dicom.Network;
 
-namespace AutoFLC
+namespace FLINT
 {
     /// <summary>
     /// Local DICOM C-STORE SCP that receives images pushed by the DB Daemon via

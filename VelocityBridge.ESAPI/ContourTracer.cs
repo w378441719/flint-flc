@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace AutoFLC
+namespace FLINT
 {
     /// <summary>
     /// Marching-squares contour tracing with Douglas-Peucker simplification.

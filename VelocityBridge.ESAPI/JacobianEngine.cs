@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace AutoFLC
+namespace FLINT
 {
     /// <summary>
     /// DIR QA statistics for a single region (whole image or lung).
@@ -224,9 +224,9 @@ namespace AutoFLC
 
         /// <summary>
         /// Compute DIR QA statistics from detJ and an optional lung mask. The
-        /// buckets are exhaustive and mutually exclusive: folding (detJ<0),
+        /// buckets are exhaustive and mutually exclusive: folding (detJ&lt;0),
         /// contraction (0&lt;=detJ&lt;1), identity (detJ==1, exact), expansion
-        /// (detJ>1), plus non-finite (NaN/Inf).
+        /// (detJ&gt;1), plus non-finite (NaN/Inf).
         /// </summary>
         public static DirQaResult ComputeDirQaStats(float[,,] detJ, bool[,,] lungMask)
         {

@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace AutoFLC
+namespace FLINT
 {
     /// <summary>
     /// Header information parsed from a Velocity BDF (Binary Deformation Field) file.

@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 
-namespace AutoFLC
+namespace FLINT
 {
     /// <summary>
     /// Density-based (HU) ventilation metric, following Guerrero/Simon in the
     /// Yamamoto (2011) form with the global lung mass correction:
     ///
-    ///   V_HU(x) = [HU_ex(x) - HU*_in(x + u(x))] / [H U*_in(x + u(x)) + 1000]
+    ///   V_HU(x) = [HU_ex(x) - HU*_in(x + u(x))] / [HU*_in(x + u(x)) + 1000]
     ///
     /// where HU_in is the inspiration CT deformed into the expiration frame by
     /// the same smoothed DVF used for the Jacobian metric (DR sources apply the
@@ -15,9 +15,8 @@ namespace AutoFLC
     ///   f = sum_lung(HU_ex + 1000) / sum_lung(HU_in_w + 1000)
     ///   HU*_in = f * (HU_in_w + 1000) - 1000
     ///
-    /// Both CT phases are pre-smoothed with an isotropic Gaussian, following
-    /// Yamamoto et al. (Med Phys 2011); the default kernel width
-    /// (sigma^2 = 1.5 mm^2) is the research default of this pipeline.
+    /// Both CT phases are pre-smoothed with an isotropic Gaussian (default
+    /// sigma^2 = 1.5 mm^2, Yamamoto 2011).
     /// </summary>
     public static class HuVentilationEngine
     {
@@ -114,7 +113,7 @@ namespace AutoFLC
 
         /// <summary>
         /// Trilinear sampling of the inspiration volume at a world point,
-        /// clipped into the volume (matching the Python cross-check).
+        /// clipped into the volume.
         /// </summary>
         private static float SampleInspiration(
             float[,,] vol, double[] zGrid,
@@ -189,8 +188,7 @@ namespace AutoFLC
         }
 
         /// <summary>
-        /// Spearman rank correlation with average ranks for ties (matching
-        /// scipy.stats.spearmanr semantics).
+        /// Spearman rank correlation with average ranks for ties.
         /// </summary>
         public static double Spearman(float[] a, float[] b)
         {

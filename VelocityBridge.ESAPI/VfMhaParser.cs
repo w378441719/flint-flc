@@ -4,15 +4,14 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 
-namespace AutoFLC
+namespace FLINT
 {
     /// <summary>
     /// Parser for Plastimatch vector-field files (.mha / .mhd), the vf_out
     /// product of "plastimatch register", producing an engine-agnostic
     /// DvfField.
     ///
-    /// Conventions (validated against Plastimatch 1.9.0 vf output during
-    /// development):
+    /// Conventions:
     ///   - DimSize is ordered (nx, ny, nz) with x varying fastest and three
     ///     interleaved float32 components per voxel
     ///     -> directly loads into float[nz, ny, nx, 3].

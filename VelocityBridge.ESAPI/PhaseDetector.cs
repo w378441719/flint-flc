@@ -1,6 +1,6 @@
 using System;
 
-namespace AutoFLC
+namespace FLINT
 {
     /// <summary>
     /// Identifies the 0% (end-inspiration) and 50% (end-expiration) phases of a

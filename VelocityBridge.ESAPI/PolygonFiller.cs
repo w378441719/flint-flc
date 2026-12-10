@@ -1,6 +1,6 @@
 using System;
 
-namespace AutoFLC
+namespace FLINT
 {
     /// <summary>
     /// Scan-line polygon rasterizer. For each integer scanline the algorithm

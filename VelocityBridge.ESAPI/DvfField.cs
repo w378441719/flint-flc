@@ -1,11 +1,11 @@
 using System;
 
-namespace AutoFLC
+namespace FLINT
 {
     /// <summary>
     /// Engine-agnostic deformation vector field (DVF) on its native grid.
     ///
-    /// BDF and DICOM DR are both just carrier formats for a DVF; this class is
+    /// BDF and DICOM DR are carrier formats for a DVF; this class is
     /// the common representation consumed by the analysis core (smoothing,
     /// Jacobian, HU metric). Format names only appear in the adapters
     /// (BdfParser / DrParser).

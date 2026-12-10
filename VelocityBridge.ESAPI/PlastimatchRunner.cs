@@ -8,12 +8,12 @@ using System.Threading;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace AutoFLC
+namespace FLINT
 {
     /// <summary>
     /// Input for one Plastimatch registration run (Step 1, third engine
     /// branch). Fixed = expiration (50%) CT, moving = inspiration (0%) CT,
-    /// mirroring the validated TCIA three-engine pipeline.
+    /// same fixed/moving assignment as the Velocity and Eclipse branches.
     /// </summary>
     public class PlastimatchRunArgs
     {
@@ -29,10 +29,10 @@ namespace AutoFLC
         /// <summary>Reference (50% phase) RTSTRUCT used to build the lung fixed_roi.</summary>
         public string RoiRtstructPath { get; set; }
 
-        /// <summary>Limit the registration to the lung ROI (validated default).</summary>
+        /// <summary>Limit the registration to the lung ROI (default).</summary>
         public bool UseRoi { get; set; }
 
-        /// <summary>B-spline regularization lambda (Lim 2026 baseline: 1.0).</summary>
+        /// <summary>B-spline regularization lambda (default 1.0).</summary>
         public double Lambda { get; set; }
 
         /// <summary>Stage preset index (see StagesForPreset).</summary>
@@ -66,15 +66,15 @@ namespace AutoFLC
     ///       characters, e.g. Chinese folder names);
     ///   P2  plastimatch convert: fixed/moving DICOM -&gt; .mha;
     ///   P3  rasterize the reference RTSTRUCT lung contours -&gt; roi.mha
-    ///       (fixed_roi, validated configuration);
-    ///   P4  plastimatch register: six-stage B-spline DIR (Lim 2026
-    ///       baseline) -&gt; vf.mha on the fixed CT grid;
+    ///       (fixed_roi);
+    ///   P4  plastimatch register: six-stage B-spline DIR
+    ///       (preset 0) -&gt; vf.mha on the fixed CT grid;
     ///   P5  archive vf.mha + register_cmd.txt + roi.mha + a run manifest
     ///       into the output folder for Step 2 and reproducibility.
     /// </summary>
     public static class PlastimatchRunner
     {
-        /// <summary>Hard cap for the registration process (six validated stages take ~2-4 min per case).</summary>
+        /// <summary>Hard cap for the registration process (the six-stage preset takes ~2-4 min per case).</summary>
         private static readonly TimeSpan RegisterTimeout = TimeSpan.FromMinutes(30);
         private static readonly TimeSpan ConvertTimeout = TimeSpan.FromMinutes(5);
 
@@ -100,7 +100,7 @@ namespace AutoFLC
 
         /// <summary>
         /// Stage presets (grid spacing mm, res_vox, max iterations). Index 0
-        /// is the Lim 2026 / VESPIR baseline validated on the TCIA cohort.
+        /// is the six-stage baseline preset.
         /// </summary>
         public static int[][] StagesForPreset(int presetIndex)
         {
@@ -138,7 +138,7 @@ namespace AutoFLC
             string exe = FindDefaultExecutable(args.ExecutablePath);
             if (exe == null)
                 throw new InvalidOperationException(
-                    "plastimatch.exe was not found. Install Plastimatch (validated version: 1.9.0) " +
+                    "plastimatch.exe was not found. Install Plastimatch (tested with 1.9.0) " +
                     "or set the correct path in the engine settings. Expected locations: " +
                     string.Join("; ", DefaultProbePaths));
 
@@ -248,13 +248,13 @@ namespace AutoFLC
             string baseDir = Path.GetTempPath();
             if (!IsAscii(baseDir))
             {
-                baseDir = @"C:\AutoFLC_Temp";
+                baseDir = @"C:\FLINT_Temp";
                 log("Temp path contains non-ASCII characters; using " + baseDir + " instead.");
             }
 
             for (int attempt = 0; ; attempt++)
             {
-                string candidate = Path.Combine(baseDir, "AutoFLC_Plasti",
+                string candidate = Path.Combine(baseDir, "FLINT_Plasti",
                     DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture) +
                     (attempt == 0 ? "" : "_" + attempt));
                 try
@@ -353,8 +353,7 @@ namespace AutoFLC
         }
 
         /// <summary>
-        /// Write the register command file, mirroring the validated TCIA
-        /// configuration (MSE / LBFGSB / B-spline, fixed_roi, vf_out).
+        /// Write the register command file (MSE / LBFGSB / B-spline, fixed_roi, vf_out).
         /// </summary>
         private static void WriteRegisterCmd(string fixedMha, string movingMha, string roiMha,
             string vfOut, double lambda, int[][] stages, string cmdFile)
@@ -387,8 +386,7 @@ namespace AutoFLC
 
         /// <summary>
         /// Write the boolean lung mask as a MetaIO uint8 label image with
-        /// the exact header shape plastimatch consumed in the validated
-        /// pipeline (ElementSpacing/DimSize ordered x y z, Offset = DICOM
+        /// the header layout plastimatch reads (ElementSpacing/DimSize ordered x y z, Offset = DICOM
         /// LPS origin, x fastest in the raw block).
         /// </summary>
         private static void WriteRoiMha(bool[,,] mask, int nx, int ny, int nz,
@@ -460,7 +458,7 @@ namespace AutoFLC
             try
             {
                 JObject m = new JObject();
-                m["tool"] = "AutoFLC PlastimatchRunner";
+                m["tool"] = "FLINT PlastimatchRunner";
                 m["executable"] = exe;
                 m["fixed_ct_dir"] = args.FixedCtDir;
                 m["moving_ct_dir"] = args.MovingCtDir;

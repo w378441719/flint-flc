@@ -4,8 +4,8 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net461</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
-    <RootNamespace>AutoFLC</RootNamespace>
-    <AssemblyName>AutoFLC</AssemblyName>
+    <RootNamespace>FLINT</RootNamespace>
+    <AssemblyName>FLINT</AssemblyName>
     <LangVersion>5</LangVersion>
     <PlatformTarget>x64</PlatformTarget>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>

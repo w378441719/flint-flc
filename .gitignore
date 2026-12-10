@@ -4,6 +4,7 @@ obj/
 
 # Visual Studio / JetBrains user settings
 .vs/
+.vscode/
 *.user
 *.suo
 *.userosscache

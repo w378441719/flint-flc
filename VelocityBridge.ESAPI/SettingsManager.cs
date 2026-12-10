@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using Newtonsoft.Json;
 
-namespace AutoFLC
+namespace FLINT
 {
     /// <summary>
     /// Persistable user settings.
@@ -35,23 +35,23 @@ namespace AutoFLC
         // Plastimatch engine (Step 1 third branch)
         /// <summary>Path to plastimatch.exe; empty = auto-probe the default installs.</summary>
         public string PlastimatchExePath { get; set; }
-        /// <summary>Stage preset index (0 = Lim 2026 six-stage baseline).</summary>
+        /// <summary>Stage preset index (0 = six-stage baseline).</summary>
         public int PlastiPresetIndex { get; set; }
-        /// <summary>B-spline regularization lambda (validated default 1.0).</summary>
+        /// <summary>B-spline regularization lambda (default 1.0).</summary>
         public double PlastiLambda { get; set; }
-        /// <summary>Limit the registration to the lung fixed_roi (validated default).</summary>
+        /// <summary>Limit the registration to the lung fixed_roi (default).</summary>
         public bool PlastiUseRoi { get; set; }
     }
 
     /// <summary>
     /// JSON settings manager that stores settings under
-    /// %LOCALAPPDATA%\AutoFLC.
+    /// %LOCALAPPDATA%\FLINT.
     /// </summary>
     public static class SettingsManager
     {
         private static readonly string SettingsFolder = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "AutoFLC");
+            "FLINT");
 
         private static readonly string SettingsPath = Path.Combine(SettingsFolder, "settings.json");
 

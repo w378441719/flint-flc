@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using Dicom;
 
-namespace AutoFLC
+namespace FLINT
 {
     /// <summary>
     /// CT slice-thickness uniformity checks, resampling to a uniform grid, and
@@ -74,7 +74,7 @@ namespace AutoFLC
             List<CtSliceData> slices = ReadCtSlices(ctDir);
             if (slices.Count < 2)
             {
-                // Not enough slices to resample; just copy.
+                // Not enough slices to resample; copy as is.
                 foreach (CtSliceData s in slices)
                 {
                     string dest = Path.Combine(outCtDir, Path.GetFileName(s.FilePath));
@@ -249,7 +249,7 @@ namespace AutoFLC
             // RTReferencedStudySequence -> RTReferencedSeriesSequence ->
             // ContourImageSequence chain. fo-dicom 4's Get<DicomSequence>
             // throws when a tag is absent, and Varian RTSTRUCTs frequently
-            // omit optional sequences — every access is guarded with Contains.
+            // omit optional sequences, so every access is guarded with Contains.
             DicomSequence refForSeq = ds.Contains(DicomTag.ReferencedFrameOfReferenceSequence)
                 ? ds.Get<DicomSequence>(DicomTag.ReferencedFrameOfReferenceSequence) : null;
             if (refForSeq != null)

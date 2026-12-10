@@ -18,7 +18,7 @@ using Dicom.Network;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace AutoFLC
+namespace FLINT
 {
     public class MainForm : Form
     {
@@ -88,7 +88,7 @@ namespace AutoFLC
         private Button btnTestDaemon;
         private CheckBox chkAutoImport;
 
-        // Dual-engine controls (design V2)
+        // Engine and metric controls
         private RadioButton radioEngineVelocity;
         private RadioButton radioEngineEclipse;
         private Button btnPrepareExpRef;
@@ -114,7 +114,7 @@ namespace AutoFLC
         private const int DefaultTimeoutMs = 600000; // 10 minutes
         private const string NLq = "\n";
 
-        // UI theme inspired by Lattice_Evaluation: clean clinical white/gray with blue accent
+        // UI theme: clean clinical white/gray with blue accent
         private static readonly Color RefBackground = Color.White;
         private static readonly Color RefText = Color.FromArgb(51, 51, 51);          // #333333
         private static readonly Color RefControlBack = Color.FromArgb(240, 240, 240); // #F0F0F0
@@ -132,7 +132,7 @@ namespace AutoFLC
 
         public MainForm()
         {
-            Text = "AutoFLC";
+            Text = "FLINT - Functional Lung Integrated Contouring Toolkit";
             Width = 1280;
             Height = 960;
             StartPosition = FormStartPosition.CenterScreen;
@@ -207,7 +207,7 @@ namespace AutoFLC
             numLocalPort.Value = _userSettings.LocalPort > 0 ? _userSettings.LocalPort : 1040;
             chkAutoImport.Checked = _userSettings.AutoImportRtstruct;
 
-            // Plastimatch engine settings (defaults = validated baseline).
+            // Plastimatch engine settings (defaults: lambda 1.0, preset 0).
             string exe = PlastimatchRunner.FindDefaultExecutable(_userSettings.PlastimatchExePath);
             txtPlastiExe.Text = exe ?? string.Empty;
             int preset = _userSettings.PlastiPresetIndex;
@@ -237,7 +237,7 @@ namespace AutoFLC
 
         private void InitializeComponents()
         {
-            // Top info bar (like Lattice_Evaluation patientInfo_tb)
+            // Top info bar
             txtInfoBar = new TextBox();
             txtInfoBar.Dock = DockStyle.Top;
             txtInfoBar.Height = 36;
@@ -246,7 +246,7 @@ namespace AutoFLC
             txtInfoBar.BackColor = RefControlBack;
             txtInfoBar.ForeColor = RefText;
             txtInfoBar.Font = RefFontBold;
-            txtInfoBar.Text = "  AutoFLC | Disconnected";
+            txtInfoBar.Text = "  FLINT | Disconnected";
             txtInfoBar.TabStop = false;
             Controls.Add(txtInfoBar);
 
@@ -269,7 +269,7 @@ namespace AutoFLC
             tabControl.TabPages.Add(tabExport);
             InitializeExportTab(tabExport);
 
-            TabPage tabBdf = new TabPage("Step 2: AutoFLC & Import");
+            TabPage tabBdf = new TabPage("Step 2: FLINT & Import");
             tabControl.TabPages.Add(tabBdf);
             InitializeBdfTab(tabBdf);
 
@@ -426,7 +426,7 @@ namespace AutoFLC
 
             SetCueBanner(txtDaemonAe, "e.g. DB_DAEMON");
             SetCueBanner(txtDaemonIp, "e.g. 10.0.0.5");
-            SetCueBanner(txtLocalAe, "e.g. AUTOFLC");
+            SetCueBanner(txtLocalAe, "e.g. FLINT");
 
             tlpDaemon.Controls.Add(makeLabel("Daemon AE:"), 0, 0);
             tlpDaemon.Controls.Add(makeCell(txtDaemonAe), 1, 0);
@@ -450,7 +450,7 @@ namespace AutoFLC
 
             grpDaemon.Controls.Add(tlpDaemon);
 
-            // --- Engine branch (design V2 + Plastimatch): Velocity / Eclipse / Plastimatch ---
+            // --- Engine branch: Velocity / Eclipse / Plastimatch ---
             GroupBox grpEngine = new GroupBox();
             grpEngine.Text = "Deformable Registration Engine (data preparation branch)";
             grpEngine.SetBounds(left, 590, cw, 82);
@@ -476,8 +476,7 @@ namespace AutoFLC
             grpEngine.Controls.Add(radioEnginePlastimatch);
 
             // Plastimatch registration parameters (visible only for the
-            // Plastimatch engine). Defaults = the Lim 2026 baseline
-            // validated against the published Plastimatch baseline (Lim 2026).
+            // Plastimatch engine). Defaults: lambda 1.0, six-stage preset.
             lblPlastiLambda = new Label();
             lblPlastiLambda.Text = "Lambda:";
             lblPlastiLambda.SetBounds(395, 22, 45, 18);
@@ -771,7 +770,7 @@ namespace AutoFLC
             tlpOptions.Controls.Add(flowOutputs, 0, 2);
             tlpOptions.SetColumnSpan(flowOutputs, 5);
 
-            // Ventilation metric selection (design V2, section 3.2) -
+            // Ventilation metric selection -
             // absolute layout below the option table to avoid clipping.
             tlpOptions.Dock = DockStyle.Top;
             tlpOptions.Height = 116;
@@ -855,7 +854,7 @@ namespace AutoFLC
 
             lblDirQaWarning = new Label();
             lblDirQaWarning.SetBounds(12, 20, cw - 24, 32);
-            lblDirQaWarning.Text = "No DIR QA available yet. Run BDF processing to compute Jacobian QA statistics.";
+            lblDirQaWarning.Text = "No DIR QA available yet. Run DVF processing to compute Jacobian QA statistics.";
             lblDirQaWarning.ForeColor = RefText;
             lblDirQaWarning.Font = RefFontBold;
             lblDirQaWarning.AutoSize = false;
@@ -1106,8 +1105,7 @@ namespace AutoFLC
                 // MUST be called on the UI thread: Varian's vmod layer asserts
                 // thread affinity on the resulting Application object and every
                 // object it produces (OpenPatient, PatientSummaries, etc.).
-                // See the comment block above the field declarations for the
-                // dump analysis that proved cross-thread use is fatal.
+                // See the comment block above the field declarations.
                 _esapiApp = ESAPIApp.CreateApplication();
                 string vinfo = string.Empty;
                 try
@@ -1119,14 +1117,14 @@ namespace AutoFLC
                 {
                     Log("ScriptEnvironment.VersionInfo read failed: " + vx.Message);
                 }
-                txtInfoBar.Text = string.Format("AutoFLC | Connected: {0}", vinfo);
+                txtInfoBar.Text = string.Format("FLINT | Connected: {0}", vinfo);
                 txtInfoBar.ForeColor = RefSuccess;
                 btnSearchPatient.Enabled = true;
                 Log("Eclipse connected successfully.");
             }
             catch (System.Runtime.InteropServices.COMException cex)
             {
-                txtInfoBar.Text = "AutoFLC | Disconnected (Eclipse unavailable)";
+                txtInfoBar.Text = "FLINT | Disconnected (Eclipse unavailable)";
                 txtInfoBar.ForeColor = RefError;
                 string msg =
                     "ESAPI COM server could not be activated.\n\n"
@@ -1134,14 +1132,14 @@ namespace AutoFLC
                     + cex.Message + "\n\n"
                     + "This usually means the Varian ESAPI runtime / Aria\n"
                     + "Database Daemon is not installed or not running on\n"
-                    + "this machine. Run AutoFLC on the radiotherapy\n"
+                    + "this machine. Run FLINT on the radiotherapy\n"
                     + "workstation that has Eclipse installed.";
                 Log("Connection failed: COMException - " + cex.Message);
                 MessageBox.Show(msg, "Eclipse Connect Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (Exception ex)
             {
-                txtInfoBar.Text = "AutoFLC | Disconnected (Eclipse unavailable)";
+                txtInfoBar.Text = "FLINT | Disconnected (Eclipse unavailable)";
                 txtInfoBar.ForeColor = RefError;
                 Log(string.Format("Connection failed: {0} - {1}", ex.GetType().Name, ex.Message));
                 MessageBox.Show(
@@ -1184,7 +1182,7 @@ namespace AutoFLC
                         string.Format(
                             "Eclipse connect has not returned after {0} seconds.\n\n"
                             + "The Aria / Varian ESAPI service is probably not reachable.\n"
-                            + "Force quit AutoFLC?",
+                            + "Force quit FLINT?",
                             ConnectWatchdogTimeoutMs / 1000),
                         "Eclipse Connect Timeout",
                         MessageBoxButtons.YesNo,
@@ -1388,7 +1386,7 @@ namespace AutoFLC
                     // One series can carry several images (e.g. CT_0_1 and
                     // CT_50_1 inside the same series). The list shows one row
                     // per series, but the 0% and 50% phase images must never
-                    // be hidden by that rule — each gets its own row and the
+                    // be hidden by that rule: each gets its own row and the
                     // remaining non-phase images are dropped.
                     List<VMS.TPS.Common.Model.API.Image> phaseImgs = new List<VMS.TPS.Common.Model.API.Image>();
                     HashSet<int> phasesShown = new HashSet<int>();
@@ -1627,9 +1625,8 @@ namespace AutoFLC
                 phases.Add(new PhaseExportInfo { Phase = info.Phase, CtSeriesUid = seriesUid, StudyUid = studyUid });
             }
 
-            // Fetch the StructureSet UID for each phase from Eclipse
-            // (StructureSet.UID matches the MAAS convention). Both the 0% and
-            // 50% structure sets are linked to their own phase.
+            // Fetch the StructureSet UID for each phase from Eclipse.
+            // Both the 0% and 50% structure sets are linked to their own phase.
             Action<int> linkPhaseStructureSet = (int phaseVal) =>
             {
                 ImageInfo info = toExport.FirstOrDefault(i => i.Phase == phaseVal);
@@ -1704,7 +1701,7 @@ namespace AutoFLC
                 else
                     txtReferenceDir.Clear();
             }
-            // No directory scan on checkbox toggle — the reference status is
+            // No directory scan on checkbox toggle: the reference status is
             // only meaningful after Step 1 has written data to the folder.
             // The actual CT/RTSTRUCT lookup happens when Process is clicked.
             SaveDaemonSettings();
@@ -1835,7 +1832,7 @@ namespace AutoFLC
         {
             if (_worker.IsBusy) { MessageBox.Show("Another operation is already in progress."); return; }
             string bdfPath = txtBdfPath.Text.Trim();
-            if (!File.Exists(bdfPath)) { MessageBox.Show("Please select a valid BDF file."); return; }
+            if (!File.Exists(bdfPath)) { MessageBox.Show("Please select a valid DVF file."); return; }
             if (string.IsNullOrWhiteSpace(txtSharedFolder.Text)) { MessageBox.Show("Please select an output folder."); return; }
             if (chkAutoImport.Checked && !chkOutputRtstruct.Checked)
             {
@@ -1935,17 +1932,13 @@ namespace AutoFLC
                 }
             }
 
-            // Ventilation metric selection (design V2, section 3.2)
+            // Ventilation metric selection
             string metric = radioMetricHu.Checked ? "hu"
                 : (radioMetricBoth.Checked ? "both" : "jacobian");
             string inspDir = null;
             if (metric != "jacobian")
             {
-                // The HU metric needs the inspiration CT: resolve the Step 1
-                // 0% phase export, falling back to sibling phase folders.
-                // Phase_0\CT is the export layout of BOTH Step-1 branches.
-                // GetAutoPhaseCtDir is deliberately NOT used here: it returns
-// Derive the inspiration CT from the RESOLVED reference CT directory:
+                // Derive the inspiration CT from the RESOLVED reference CT directory:
                 // both Step-1 branches export <patient>/Phase_0/CT next to
                 // <patient>/Phase_50/CT, so the sibling of the reference is
                 // the inspiration series. GetAutoPhaseCtDir is deliberately
@@ -2014,9 +2007,9 @@ namespace AutoFLC
         /// previously pushed-back "-E" copy whose structure set holds stale
         /// remapped contours), so a series-level match must never win over
         /// the image-level match. Order: exact image identity (ESAPI UID),
-        /// then Aria image ID, then — only when no image-level match exists
-        /// at all — a same-series structure set, skipping pushed-back "-E"
-        /// copies and preferring sets that contain lung contours.
+        /// then Aria image ID, and only when no image-level match exists at
+        /// all a same-series structure set, skipping pushed-back "-E" copies
+        /// and preferring sets that contain lung contours.
         /// </summary>
         private StructureSet FindReferenceStructureSet(ImageInfo info)
         {
@@ -2192,7 +2185,7 @@ namespace AutoFLC
         }
 
         // ================================================================
-        //  Dual-engine branch (design V2)
+        //  Engine branch
         // ================================================================
 
         private void EngineRadio_CheckedChanged(object sender, EventArgs e)
@@ -2361,7 +2354,7 @@ namespace AutoFLC
             if (exe == null)
             {
                 MessageBox.Show(
-                    "plastimatch.exe was not found.\n\nInstall Plastimatch (validated version 1.9.0) or set the " +
+                    "plastimatch.exe was not found.\n\nInstall Plastimatch (tested with 1.9.0) or set the " +
                     "correct path next to the engine selector.",
                     "Plastimatch not found", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
@@ -2500,7 +2493,7 @@ namespace AutoFLC
             e.Result = "Plastimatch registration ready.\n"
                 + "DVF: " + res.VfPath + "\n"
                 + string.Format("Grid {0}x{1}x{2}, elapsed {3:F0} s.", res.VfNx, res.VfNy, res.VfNz, res.ElapsedSeconds)
-                + "\n\nStep 2 has been pointed at vf.mha with sigma = 5 mm (validated robust region)."
+                + "\n\nStep 2 has been pointed at vf.mha. The smoothing sigma set in Step 2 is kept (default 2.0 mm)."
                 + "\nAdjust the options if needed, then click Process DVF.";
         }
 
@@ -3040,7 +3033,7 @@ namespace AutoFLC
 
                 string logPath = Path.Combine(logDir, "processing_log.txt");
                 StringBuilder sb = new StringBuilder();
-                sb.AppendLine("=== AutoFLC BDF Processing Log ===");
+                sb.AppendLine("=== FLINT BDF Processing Log ===");
                 sb.AppendLine(string.Format("Timestamp: {0:yyyy-MM-dd HH:mm:ss}", DateTime.Now));
                 sb.AppendLine(string.Format("Status: {0}", statusMsg));
                 sb.AppendLine();
@@ -3180,7 +3173,7 @@ namespace AutoFLC
 
             if (dirQa == null || dirQa.Type == JTokenType.Null)
             {
-                ResetDirQa("DIR QA statistics were not produced by the backend. Run BDF processing again.");
+                ResetDirQa("DIR QA statistics were not produced by the backend. Run DVF processing again.");
                 return;
             }
 

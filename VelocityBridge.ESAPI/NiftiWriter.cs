@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.IO.Compression;
 
-namespace AutoFLC
+namespace FLINT
 {
     /// <summary>
     /// Minimal NIfTI-1 writer for 3D float volumes. Supports both uncompressed

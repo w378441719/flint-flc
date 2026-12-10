@@ -1,6 +1,6 @@
 using Newtonsoft.Json;
 
-namespace AutoFLC
+namespace FLINT
 {
     /// <summary>
     /// Configuration passed to the DVF processing pipeline (BDF and DICOM DR
@@ -67,7 +67,7 @@ namespace AutoFLC
         [JsonProperty("smooth_sigma_mm")]
         public double SmoothSigmaMm { get; set; }
 
-        /// <summary>HU-metric CT pre-smoothing variance in mm^2 (Yamamoto: 1.5).</summary>
+        /// <summary>HU-metric CT pre-smoothing variance in mm^2 (Yamamoto 2011: 1.5).</summary>
         [JsonProperty("ct_sigma_mm2")]
         public double CtSigmaMm2 { get; set; }
 

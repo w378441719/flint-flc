@@ -6,7 +6,7 @@ using Dicom;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace AutoFLC
+namespace FLINT
 {
     /// <summary>
     /// Orchestrates BDF processing and functional lung contour generation.
@@ -403,7 +403,7 @@ namespace AutoFLC
                 if (a.Count > 100)
                 {
                     mutualRho = HuVentilationEngine.Spearman(a.ToArray(), b.ToArray());
-                    _log(string.Format("Mutual consistency rho(Jac, HU) in lung = {0:F4} (reference QC metric, usable without PET; Lim 2026)",
+                    _log(string.Format("Mutual consistency rho(Jac, HU) in lung = {0:F4} (PET-free consistency check)",
                         mutualRho));
                 }
             }
@@ -996,8 +996,8 @@ namespace AutoFLC
         }
 
         /// <summary>
-        /// Build the union lung mask (Lung_L ∪ Lung_R) from a reference
-        /// RTSTRUCT on its own CT grid, plus that grid's geometry — the
+        /// Build the union lung mask (Lung_L union Lung_R) from a reference
+        /// RTSTRUCT on its own CT grid, plus that grid's geometry. The
         /// Plastimatch runner uses this to write the fixed_roi label image.
         /// Spacing follows the DICOM convention of the rest of the pipeline:
         /// spacingRow/spacingCol are PixelSpacing[0]/[1].
@@ -1091,8 +1091,8 @@ namespace AutoFLC
             double cpr = ctSeries.Spacing[0];
             double cpc = ctSeries.Spacing[1];
 
-            // Pre-computed fractional coordinates per axis (clamped, matching
-            // the Python cross-check pipeline's n-1.001 edge handling).
+            // Pre-computed fractional coordinates per axis (clamped to 0 at
+            // the lower edge and to n - 1.001 at the upper edge).
             double[] zs = new double[nzT];
             for (int zt = 0; zt < nzT; zt++)
             {
@@ -1135,7 +1135,7 @@ namespace AutoFLC
             JObject stats, string outputDir)
         {
             JObject m = new JObject();
-            m["tool"] = "AutoFLC";
+            m["tool"] = "FLINT";
             m["dvf_source_type"] = dvfType;
             m["metric"] = metric;
             m["dvf_path"] = dvfPath;

@@ -1,6 +1,6 @@
 using System;
 
-namespace AutoFLC
+namespace FLINT
 {
     /// <summary>
     /// Separable 3D Gaussian filter using 1D kernel convolution along each axis.

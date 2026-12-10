@@ -2,14 +2,13 @@ using System;
 using System.IO;
 using Dicom;
 
-namespace AutoFLC
+namespace FLINT
 {
     /// <summary>
     /// Parser for DICOM Deformable Spatial Registration (DR) objects exported
     /// by Eclipse DIR, producing an engine-agnostic DvfField.
     ///
-    /// Conventions (validated against the reference DICOM DR exports used
-    /// during development):
+    /// Conventions:
     ///   - Vector Grid Data layout: x varies fastest, then y, then z, with
     ///     (dx, dy, dz) triplets interleaved -> directly loads into
     ///     float[nz, ny, nx, 3].

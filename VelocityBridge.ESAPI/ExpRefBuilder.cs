@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using Dicom;
 
-namespace AutoFLC
+namespace FLINT
 {
     /// <summary>Result of an ExpRef (expiration reference copy) build.</summary>
     public class ExpRefResult
@@ -241,7 +241,7 @@ namespace AutoFLC
             
             // Self-check: interpolate the OUTPUT grid at each original slice
             // position; the trilinear rebuild must reproduce the source HU
-            // (|dHU| ~ 0; acceptance <= 1 HU per design DoD).
+            // (|dHU| ~ 0; acceptance <= 1 HU).
             for (int si = 0; si < slices.Count; si += Math.Max(1, slices.Count / 8))
             {
                 double zs = slices[si].Z;
@@ -303,7 +303,7 @@ namespace AutoFLC
         /// The structure-set label is renamed to the ExpRef name as well:
         /// Aria names the auto-reconstructed image after the structure set
         /// when CT + RTSTRUCT arrive as a pair, so keeping the source label
-        /// (e.g. the user's "AutoFLC" set) would leak that name onto the
+        /// (e.g. the user's "FLINT" set) would leak that name onto the
         /// reconstructed image.
         /// </summary>
         private static void RemapRtstruct(string srcPath, string destPath, ExpRefResult res, string expRefName)
@@ -353,7 +353,7 @@ namespace AutoFLC
                 foreach (DicomDataset roi in ssRoiSeq.Items)
                     roi.AddOrUpdate(DicomTag.ReferencedFrameOfReferenceUID, res.NewFrameOfReferenceUid);
 
-            // 3. ROIContourSequence → ContourSequence → ContourImageSequence
+            // 3. ROIContourSequence -> ContourSequence -> ContourImageSequence
             DicomSequence roiContourSeq = ds.Contains(DicomTag.ROIContourSequence) ? ds.Get<DicomSequence>(DicomTag.ROIContourSequence) : null;
             if (roiContourSeq != null)
             {
